@@ -9,7 +9,7 @@ import { MODEL_BASE } from './anatomyMap.js'
 export async function loadOptionalAnatomy(byId) {
   let response
   try {
-    response = await fetch('/models/body.glb')
+    response = await fetch(`${import.meta.env.BASE_URL}models/body.glb`)
   } catch {
     return { status: 'builtin', message: 'Built-in 3D anatomical model' }
   }
@@ -25,7 +25,7 @@ export async function loadOptionalAnatomy(byId) {
 
   try {
     const gltf = await new Promise((resolve, reject) => {
-      loader.parse(buffer, '/models/', resolve, reject)
+      loader.parse(buffer, `${MODEL_BASE}`, resolve, reject)
     })
     let matched = 0
     gltf.scene.traverse((object) => {

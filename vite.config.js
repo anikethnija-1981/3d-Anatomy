@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  base: '/3d-Anatomy/',
   plugins: [
     react(),
     tailwindcss(),
@@ -20,34 +21,36 @@ export default defineConfig({
         'apple-touch-icon.png',
         'favicon.svg',
         'icons.svg',
+        'models/z-anatomy/*.glb',
         'models/z-anatomy/draco/*.js',
         'models/z-anatomy/draco/*.wasm',
       ],
       manifest: {
-        name: 'Interactive 3D Human Anatomy',
-        short_name: 'Anatomy 3D',
+        id: '/3d-Anatomy/',
+        name: 'BIOPBL',
+        short_name: 'BIOPBL',
         description: 'Explore the human body through interactive 3D anatomy models, lessons and quizzes.',
-        start_url: '/',
-        scope: '/',
+        start_url: '/3d-Anatomy/',
+        scope: '/3d-Anatomy/',
         display: 'standalone',
         orientation: 'portrait',
         theme_color: '#F97316',
         background_color: '#111111',
         icons: [
           {
-            src: '/icon-192.png',
+            src: '/3d-Anatomy/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon-512.png',
+            src: '/3d-Anatomy/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/icon-maskable-512.png',
+            src: '/3d-Anatomy/icon-maskable-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -55,9 +58,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/models\//],
-        globPatterns: ['**/*.{js,css,html,svg,wasm}'],
+        maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
+        navigateFallback: '/3d-Anatomy/index.html',
+        navigateFallbackDenylist: [/^\/3d-Anatomy\/models\//],
+        globPatterns: ['**/*.{js,css,html,svg,wasm,glb}'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/.*\.(?:glb)$/,

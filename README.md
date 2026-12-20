@@ -20,6 +20,12 @@ npm run build
 npm run preview
 ```
 
+## GitHub Pages deployment
+
+The production build is published at `https://anikethnija-1981.github.io/3d-Anatomy/`.
+The repository includes `.github/workflows/deploy-pages.yml`, which installs dependencies,
+builds `dist`, uploads the artifact, and deploys it to GitHub Pages after pushes to `main`.
+
 No extra desktop application is required. A current Chrome, Edge, or Firefox window is enough. The 3D view uses WebGL.
 
 ## What is included

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { publicUrl } from '../lib/publicUrl.js'
 import {
   Activity,
   BookOpen,
@@ -104,7 +105,7 @@ export default function Layout() {
     <div className="min-h-dvh bg-[var(--bg)] text-[var(--text)]">
       <aside className="app-sidebar fixed inset-y-0 left-0 z-30 hidden w-64 flex-col px-4 py-5 lg:flex">
         <NavLink to="/" className="brand-lockup px-2">
-          <span className="brand-mark"><img src="/anatomy-logo.png" alt="" /></span>
+          <span className="brand-mark"><img src={publicUrl('/anatomy-logo.png')} alt="" /></span>
           <span>
             <p className="font-display text-xl">3D Anatomy</p>
             <p className="brand-kicker text-[10px] font-bold uppercase tracking-[0.16em]">Learning system</p>
@@ -130,7 +131,7 @@ export default function Layout() {
           </button>
         </div>
         <div className="sidebar-footer px-2 pt-4">
-          <img src="/anatomy-logo.png" alt="" />
+          <img src={publicUrl('/anatomy-logo.png')} alt="" />
           <p className="text-[10px] leading-relaxed text-slate-500">
             Computer Science and Engineering
             <br />

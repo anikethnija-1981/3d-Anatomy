@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { publicUrl } from '../lib/publicUrl.js'
 import { ORGANS, SYSTEMS } from '../data/catalog.js'
 import {
   Stack,
@@ -65,7 +66,7 @@ export default function About() {
     <div className="space-y-5">
       <section className="glass-card p-6">
         <div className="about-brand">
-          <img src="/anatomy-logo.png" alt="Interactive 3D Human Anatomy logo" />
+          <img src={publicUrl('/anatomy-logo.png')} alt="BIOPBL logo" />
         </div>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-300">PBL project</p>
         <h1 className="font-display mt-2 text-4xl text-white">Interactive 3D Human Anatomy Visualization and Learning System</h1>

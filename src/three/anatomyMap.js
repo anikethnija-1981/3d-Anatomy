@@ -9,7 +9,7 @@ export const MODEL_FILES = {
   visceral: 'visceral.glb',
 }
 
-export const MODEL_BASE = '/models/z-anatomy/'
+export const MODEL_BASE = `${import.meta.env.BASE_URL}models/z-anatomy/`
 
 export const ATTRIBUTION = [
   'BodyParts3D, Database Center for Life Science, CC BY-SA 2.1 Japan.',

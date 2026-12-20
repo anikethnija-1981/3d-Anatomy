@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { publicUrl } from '../lib/publicUrl.js'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -224,7 +225,7 @@ export default function WelcomeLogin() {
       <div className="auth-shell">
         <section className="auth-story">
           <div className="auth-brand">
-            <span className="auth-brand-mark"><img src="/anatomy-logo.png" alt="" /></span>
+            <span className="auth-brand-mark"><img src={publicUrl('/anatomy-logo.png')} alt="" /></span>
             <span>
               <strong>3D Anatomy</strong>
               <small>Interactive learning system</small>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>BIOPBL</title>
+    <script>
+      (() => {
+        const base = '/3d-Anatomy/'
+        const path = window.location.pathname.slice(base.length)
+        const query = window.location.search || ''
+        window.location.replace(base + '?/' + encodeURIComponent(path).replace(/%2F/g, '/') + query)
+      })()
+    </script>
+  </head>
+  <body></body>
+</html>

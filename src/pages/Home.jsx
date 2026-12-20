@@ -3,6 +3,7 @@ import { Activity, ArrowRight, BookOpen, Box, GraduationCap, HeartPulse, Network
 import BodyViewer from '../components/BodyViewer.jsx'
 import { DEFAULT_VISIBLE_SYSTEMS, SYSTEMS } from '../data/catalog.js'
 import { useProgressStats } from '../context/ProgressContext.jsx'
+import { publicUrl } from '../lib/publicUrl.js'
 
 const FEATURES = [
   { icon: Box, title: 'Interactive 3D Human Body', text: 'Rotate, zoom, and select organs in a full-body model that runs in the browser.' },
@@ -29,7 +30,7 @@ export default function Home() {
         </div>
         <div className="hero-copy">
           <div className="home-brand-logo" aria-label="Interactive 3D Human Anatomy logo">
-            <img src="/anatomy-logo.png" alt="Futuristic anatomical human figure with glowing heart" />
+            <img src={publicUrl('/anatomy-logo.png')} alt="Futuristic anatomical human figure with glowing heart" />
           </div>
           <p className="hero-eyebrow">Computer Science and Engineering · S3-A</p>
           <h1 className="font-display mt-4 text-4xl sm:text-5xl lg:text-6xl">

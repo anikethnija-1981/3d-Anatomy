@@ -96,7 +96,7 @@ export default function PwaExperience() {
               <X size={16} />
             </button>
             <span className="pwa-guide-icon"><Download size={22} /></span>
-            <h2 id="install-guide-title">Install Anatomy 3D</h2>
+            <h2 id="install-guide-title">Install BIOPBL</h2>
             <p>
               On iPhone or iPad, open in Safari and choose <strong>Share → Add to Home Screen</strong>.
               On Android, use Chrome or Edge and choose <strong>Install app</strong>.

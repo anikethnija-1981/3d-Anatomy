@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { publicUrl } from '../lib/publicUrl.js'
 import { NavLink, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   BookOpen,
@@ -170,7 +171,7 @@ export default function Explorer() {
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2 sm:px-4">
         <NavLink to="/" className="shrink-0 leading-none">
           <span className="explorer-brand">
-            <img src="/anatomy-logo.png" alt="" />
+            <img src={publicUrl('/anatomy-logo.png')} alt="" />
             <span className="font-display text-lg text-white sm:text-xl">3D Anatomy</span>
           </span>
         </NavLink>
