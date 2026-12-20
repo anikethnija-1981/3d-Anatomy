@@ -1,5 +1,6 @@
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MODEL_BASE } from './anatomyMap.js'
 
 /**
  * Optional CC-licensed GLB. Mesh names that match organ ids replace the built-in geometry.
@@ -18,7 +19,7 @@ export async function loadOptionalAnatomy(byId) {
 
   const buffer = await response.arrayBuffer()
   const draco = new DRACOLoader()
-  draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')
+  draco.setDecoderPath(`${MODEL_BASE}draco/`)
   const loader = new GLTFLoader()
   loader.setDRACOLoader(draco)
 

@@ -9,9 +9,27 @@ import { MODEL_BASE, MODEL_FILES, fileKeyForSystem, matchOrgan, systemForMesh } 
 
 const FILE_KEYS = ['skeletal', 'visceral', 'circulatory', 'nervous', 'muscular', 'joints', 'lymphatic']
 
+function getDeviceProfile() {
+  const cores = navigator.hardwareConcurrency || 4
+  const memory = navigator.deviceMemory || 4
+  const mobile = window.matchMedia('(max-width: 768px)').matches
+  if (mobile && (cores <= 4 || memory <= 4)) return 'low'
+  if (mobile || cores <= 6) return 'mid'
+  return 'high'
+}
+
+function supportsWebGL() {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+  } catch {
+    return false
+  }
+}
+
 function makeLoader() {
   const draco = new DRACOLoader()
-  draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/')
+  draco.setDecoderPath(`${MODEL_BASE}draco/`)
   const loader = new GLTFLoader()
   loader.setDRACOLoader(draco)
   return { loader, draco }
@@ -44,6 +62,7 @@ const BodyViewer = forwardRef(function BodyViewer({
   const [errors, setErrors] = useState([])
   const [hoverName, setHoverName] = useState('')
   const [internalView, setInternalView] = useState(view || 'front')
+  const [retryKey, setRetryKey] = useState(0)
   const activeView = view || internalView
 
   useImperativeHandle(ref, () => ({
@@ -67,16 +86,38 @@ const BodyViewer = forwardRef(function BodyViewer({
     let disposed = false
     const mobile = window.matchMedia('(max-width: 768px)').matches
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const profile = getDeviceProfile()
+
+    if (!supportsWebGL()) {
+      setStatus('unsupported')
+      setProgress('3D viewing is not available because WebGL is disabled or unsupported.')
+      return undefined
+    }
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color('#07101c')
-    scene.fog = new THREE.Fog('#07101c', 8, 18)
+    const getThemeColor = () => document.documentElement.dataset.theme === 'light'
+      ? { background: '#f5f5f5', fog: '#f5f5f5', grid: 0xd4d4d4 }
+      : { background: '#101010', fog: '#101010', grid: 0x333333 }
+    const themeColor = getThemeColor()
+    scene.background = new THREE.Color(themeColor.background)
+    scene.fog = new THREE.Fog(themeColor.fog, 8, 18)
 
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 50)
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.02, 100)
     camera.position.set(0.15, 1.05, 3.4)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance' })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.6))
+    let renderer
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: profile === 'high',
+        powerPreference: profile === 'low' ? 'low-power' : 'high-performance',
+      })
+    } catch {
+      setStatus('unsupported')
+      setProgress('The 3D viewer could not start on this device.')
+      return undefined
+    }
+    const maxPixelRatio = profile === 'low' ? 1 : profile === 'mid' ? 1.25 : 1.6
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio))
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.15
@@ -99,7 +140,7 @@ const BodyViewer = forwardRef(function BodyViewer({
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.72))
     scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e1b4b, 0.55))
-    const key = new THREE.DirectionalLight(0xffffff, 1.45)
+    const key = new THREE.DirectionalLight(0xffffff, profile === 'low' ? 1.1 : 1.45)
     key.position.set(2.4, 4.2, 3.2)
     scene.add(key)
     const fill = new THREE.DirectionalLight(0xc4b5fd, 0.45)
@@ -109,13 +150,41 @@ const BodyViewer = forwardRef(function BodyViewer({
     rim.position.set(-2, 3, -4)
     scene.add(rim)
 
-    const grid = new THREE.GridHelper(6, 16, 0x155e75, 0x102033)
+    const grid = new THREE.GridHelper(6, 16, themeColor.grid, themeColor.grid)
     const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material]
     gridMaterials.forEach((material) => {
       material.transparent = true
       material.opacity = 0.4
     })
     scene.add(grid)
+
+    const particleCount = profile === 'low' ? 12 : profile === 'mid' ? 30 : mobile ? 35 : 90
+    const particlePositions = new Float32Array(particleCount * 3)
+    for (let index = 0; index < particleCount; index += 1) {
+      particlePositions[index * 3] = (Math.random() - 0.5) * 5.5
+      particlePositions[index * 3 + 1] = Math.random() * 3.2 - 0.2
+      particlePositions[index * 3 + 2] = (Math.random() - 0.5) * 4
+    }
+    const atmosphereGeometry = new THREE.BufferGeometry()
+    atmosphereGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3))
+    const atmosphereMaterial = new THREE.PointsMaterial({
+      color: document.documentElement.dataset.theme === 'light' ? '#ea580c' : '#fb923c',
+      size: 0.018,
+      transparent: true,
+      opacity: 0.55,
+      sizeAttenuation: true,
+    })
+    const atmosphereParticles = new THREE.Points(atmosphereGeometry, atmosphereMaterial)
+    scene.add(atmosphereParticles)
+
+    const themeObserver = new MutationObserver(() => {
+      const next = getThemeColor()
+      scene.background = new THREE.Color(next.background)
+      scene.fog = new THREE.Fog(next.fog, 8, 18)
+      gridMaterials.forEach((material) => material.color?.setHex(next.grid))
+      atmosphereMaterial.color.set(document.documentElement.dataset.theme === 'light' ? '#ea580c' : '#fb923c')
+    })
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 
     const root = new THREE.Group()
     scene.add(root)
@@ -127,11 +196,30 @@ const BodyViewer = forwardRef(function BodyViewer({
 
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
-    controls.dampingFactor = 0.08
+    controls.dampingFactor = 0.07
+    controls.enableRotate = true
+    controls.enablePan = true
+    controls.zoomToCursor = true
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN,
+    }
+    controls.mouseButtons = {
+      LEFT: THREE.MOUSE.ROTATE,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.PAN,
+    }
     controls.target.set(0, 0.95, 0)
-    controls.minDistance = 0.08
-    controls.maxDistance = 14
+    controls.minDistance = 0.3
+    controls.maxDistance = 24
     controls.maxPolarAngle = Math.PI * 0.98
+
+    renderer.domElement.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault()
+      setStatus('unsupported')
+      setProgress('The graphics connection was interrupted. Restore it and try again.')
+      cancelAnimationFrame(frame)
+    })
 
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
@@ -220,7 +308,7 @@ const BodyViewer = forwardRef(function BodyViewer({
       const distance = Math.max(span(up) / Math.tan(vFov / 2), span(right) / Math.tan(hFov / 2), 0.35) * 1.42
       goalTarget.copy(center)
       goal.copy(center).addScaledVector(dir, distance)
-      controls.maxDistance = Math.max(14, distance * 2.5)
+      controls.maxDistance = Math.max(24, distance * 3)
       userAdjusted = false
       lerping = true
     }
@@ -399,8 +487,16 @@ const BodyViewer = forwardRef(function BodyViewer({
 
     function animate(now) {
       frame = requestAnimationFrame(animate)
+      if (document.hidden) {
+        lastTime = now
+        return
+      }
       const delta = Math.min((now - lastTime) / 1000, 0.05)
       lastTime = now
+      if (!reduced) {
+        atmosphereParticles.rotation.y += delta * 0.018
+        atmosphereParticles.rotation.x = Math.sin(now * 0.00008) * 0.025
+      }
       applyVisibility()
       if (!propsRef.current.animation) {
         if (appliedKey.includes('pulse')) appliedKey = ''
@@ -468,7 +564,10 @@ const BodyViewer = forwardRef(function BodyViewer({
         setProgress(loadedFiles.size === FILE_KEYS.length ? 'All available models loaded' : `${loadedFiles.size} model file${loadedFiles.size === 1 ? '' : 's'} loaded`)
       } catch (error) {
         if (disposed) return
-        setErrors((current) => [...current, `${MODEL_FILES[fileKey]} failed to load`])
+        const message = !navigator.onLine
+          ? `${MODEL_FILES[fileKey]} is not available offline yet`
+          : `${MODEL_FILES[fileKey]} failed to load`
+        setErrors((current) => [...current, message])
         setStatus((current) => (current === 'loading' ? 'error' : current))
         console.error(error)
       } finally {
@@ -577,6 +676,7 @@ const BodyViewer = forwardRef(function BodyViewer({
       disposed = true
       cancelAnimationFrame(frame)
       observer.disconnect()
+      themeObserver.disconnect()
       renderer.domElement.removeEventListener('pointerdown', onPointerDown)
       renderer.domElement.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerup', onPointerUp)
@@ -604,7 +704,7 @@ const BodyViewer = forwardRef(function BodyViewer({
       labelRenderer.domElement.remove()
       apiRef.current = null
     }
-  }, [])
+  }, [retryKey])
 
   useEffect(() => {
     apiRef.current?.syncLoads()
@@ -614,7 +714,7 @@ const BodyViewer = forwardRef(function BodyViewer({
     if (!selectedOrganId || !frameSelection) return undefined
     const timer = window.setTimeout(() => apiRef.current?.focusOrgan(selectedOrganId, activeView), 80)
     return () => window.clearTimeout(timer)
-  }, [selectedOrganId, frameSelection])
+  }, [selectedOrganId, frameSelection, activeView])
 
   useEffect(() => {
     if (selectedOrganId && !viewsFrameBody) return
@@ -627,7 +727,7 @@ const BodyViewer = forwardRef(function BodyViewer({
   }
 
   return (
-    <div className={`relative overflow-hidden rounded-[1.4rem] border border-white/10 bg-[#07101c] ${className}`}>
+    <div className={`relative overflow-hidden rounded-[1.4rem] border border-[var(--border)] bg-[var(--bg)] ${className}`}>
       <div ref={mountRef} className="absolute inset-0" />
       {showChrome && (
         <div className="absolute left-3 top-3 z-10 flex max-w-[75%] flex-wrap gap-2">
@@ -648,16 +748,38 @@ const BodyViewer = forwardRef(function BodyViewer({
         <p className="text-[10px] leading-snug text-slate-500">Z-Anatomy · CC BY-SA 4.0</p>
       </div>
       {status === 'loading' && (
-        <div className="absolute inset-0 z-20 grid place-items-center bg-[#07101c]/80">
+        <div className="absolute inset-0 z-20 grid place-items-center bg-[var(--bg)]/90">
           <div className="text-center">
             <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-cyan-300/30 border-t-cyan-300" />
             <p className="mt-3 text-sm font-semibold text-slate-200">{progress}</p>
           </div>
         </div>
       )}
+      {status === 'unsupported' && (
+        <div className="absolute inset-0 z-20 grid place-items-center p-5 bg-[var(--bg)]/95">
+          <div className="glass-card max-w-sm p-5 text-center">
+            <p className="font-bold text-white">3D view unavailable</p>
+            <p className="mt-2 text-sm text-[var(--text-secondary)]">{progress}</p>
+            <button type="button" className="btn-primary mt-4" onClick={() => {
+              setStatus('loading')
+              setErrors([])
+              setRetryKey((value) => value + 1)
+            }}>
+              Try again
+            </button>
+          </div>
+        </div>
+      )}
       {errors.length > 0 && (
         <div className="absolute bottom-16 left-3 z-20 max-w-sm rounded-2xl border border-rose-300/40 bg-rose-950/80 px-3 py-2 text-xs text-rose-100">
           {errors.map((error) => <p key={error}>{error}</p>)}
+          <button type="button" className="mt-2 text-xs font-bold text-white underline" onClick={() => {
+            setStatus('loading')
+            setErrors([])
+            setRetryKey((value) => value + 1)
+          }}>
+            Retry model loading
+          </button>
         </div>
       )}
       {children}

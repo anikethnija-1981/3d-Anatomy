@@ -26,7 +26,7 @@ No extra desktop application is required. A current Chrome, Edge, or Firefox win
 
 - Home, 3D Body Explorer, eight organ-system pages, Learning Mode, Animations, Quiz Center, My Progress, Disease Information, and About Project
 - Three.js viewer with orbit, zoom, front/back/left/right cameras, reset, system show/hide, and organ picking
-- Z-Anatomy GLB models loaded with GLTFLoader; a Draco decoder is ready if a compressed file is added later
+- Draco-compressed Z-Anatomy GLB models loaded with GLTFLoader and a locally served decoder
 - Trie and hash map search, circulation graph, digestion linked list, quiz queue, and explorer navigation stack
 
 ## Anatomical models
@@ -39,7 +39,7 @@ The site serves copies from `public/models/z-anatomy/`. Do not redistribute thos
 - Z-Anatomy, CC BY-SA 4.0
 - Additional adapted models listed in `License.txt`, including University of Dundee content and a kidney model under CC BY-NC 4.0
 
-These GLBs are not Draco-compressed. The viewer still installs a Draco decoder so a compressed replacement can be loaded later.
+These GLBs use Draco compression. The matching glTF decoder files are served locally from `public/models/z-anatomy/draco/`, so the 3D viewer does not need to fetch decoder code from an external CDN.
 
 The visceral file includes lungs, the digestive organs, kidneys, bladder, testes, prostate, seminal glands, and penis. It does not include a uterus or ovaries.
 

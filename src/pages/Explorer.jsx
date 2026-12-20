@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, useSearchParams } from 'react-router-dom'
+import { NavLink, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   BookOpen,
   ChevronUp,
   GraduationCap,
   HeartPulse,
+  LogOut,
   Maximize,
   Minimize,
   MoreHorizontal,
@@ -21,6 +22,7 @@ import SearchBox from '../components/SearchBox.jsx'
 import { SystemIcon } from '../components/icons.jsx'
 import { DEFAULT_VISIBLE_SYSTEMS, SYSTEMS, organById } from '../data/catalog.js'
 import { useProgress } from '../context/ProgressContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import { Stack } from '../lib/structures.js'
 
 const EXTRA = [
@@ -39,6 +41,8 @@ const VIEWS = ['front', 'back', 'left', 'right']
 
 export default function Explorer() {
   const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const { logout } = useAuth()
   const organParam = params.get('organ')
   const { visitOrgan } = useProgress()
   const [selected, setSelected] = useState(organParam && organById.has(organParam) ? organParam : null)
@@ -149,6 +153,15 @@ export default function Explorer() {
     })
   }
 
+  function signOut() {
+    try {
+      logout()
+      navigate('/welcome', { replace: true })
+    } catch {
+      window.alert('Unable to sign out because this browser could not clear the demo session.')
+    }
+  }
+
   const showSidebars = !fullscreen
   const organName = selected ? organById.get(selected)?.name || detail?.name : null
 
@@ -156,7 +169,10 @@ export default function Explorer() {
     <div ref={shellRef} className={`explorer-shell relative flex w-full min-h-0 min-w-0 max-w-full flex-col overflow-hidden bg-[#07101c] ${fullscreen ? 'fixed inset-0 z-50 h-dvh' : 'h-full'}`}>
       <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-white/10 px-3 py-2 sm:px-4">
         <NavLink to="/" className="shrink-0 leading-none">
-          <span className="font-display text-lg text-white sm:text-xl">3D Anatomy</span>
+          <span className="explorer-brand">
+            <img src="/anatomy-logo.png" alt="" />
+            <span className="font-display text-lg text-white sm:text-xl">3D Anatomy</span>
+          </span>
         </NavLink>
         <div className="order-last w-full min-w-0 md:order-none md:w-auto md:flex-1">
           <SearchBox onPick={(organ) => selectOrgan(organ.id)} />
@@ -173,6 +189,10 @@ export default function Explorer() {
         <button type="button" className="btn-quiet shrink-0" onClick={toggleFullscreen}>
           {fullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
           <span className="hidden sm:inline">{fullscreen ? 'Exit full screen' : 'Full screen'}</span>
+        </button>
+        <button type="button" className="btn-quiet shrink-0" onClick={signOut} aria-label="Sign out">
+          <LogOut size={15} />
+          <span className="hidden sm:inline">Sign out</span>
         </button>
       </header>
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Activity, BookOpen, Box, GraduationCap, HeartPulse, Network, Search } from 'lucide-react'
+import { Activity, ArrowRight, BookOpen, Box, GraduationCap, HeartPulse, Network, Search } from 'lucide-react'
 import BodyViewer from '../components/BodyViewer.jsx'
 import { DEFAULT_VISIBLE_SYSTEMS, SYSTEMS } from '../data/catalog.js'
 import { useProgressStats } from '../context/ProgressContext.jsx'
@@ -16,17 +16,31 @@ const FEATURES = [
 export default function Home() {
   const stats = useProgressStats()
   return (
-    <div>
-      <section className="grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyan-300">Computer Science and Engineering · S3-A</p>
-          <h1 className="font-display mt-3 text-4xl text-white sm:text-5xl lg:text-6xl">Interactive 3D Human Anatomy</h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-300">
-            Explore the human body in an interactive 3D environment.
+    <div className="home-page">
+      <section className="hero-grid grid items-center gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="hero-atmosphere" aria-hidden="true">
+          <span className="orbital orbital-one" />
+          <span className="orbital orbital-two" />
+          <span className="orbital orbital-three" />
+          <span className="particle particle-one" />
+          <span className="particle particle-two" />
+          <span className="particle particle-three" />
+          <span className="particle particle-four" />
+        </div>
+        <div className="hero-copy">
+          <div className="home-brand-logo" aria-label="Interactive 3D Human Anatomy logo">
+            <img src="/anatomy-logo.png" alt="Futuristic anatomical human figure with glowing heart" />
+          </div>
+          <p className="hero-eyebrow">Computer Science and Engineering · S3-A</p>
+          <h1 className="font-display mt-4 text-4xl sm:text-5xl lg:text-6xl">
+            Interactive <span>3D Human</span> Anatomy
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--text-secondary)]">
+            Explore the human body in an immersive 3D environment built for discovery and understanding.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/explorer" className="btn-primary">Start Exploring</Link>
-            <Link to="/systems" className="btn-secondary">Explore Organ Systems</Link>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link to="/explorer" className="btn-primary">Start Exploring <ArrowRight size={17} /></Link>
+            <Link to="/systems" className="btn-secondary">Organ Systems</Link>
             <Link to="/learn" className="btn-secondary">Learn Anatomy</Link>
             <Link to="/quiz" className="btn-secondary">Quiz Yourself</Link>
           </div>

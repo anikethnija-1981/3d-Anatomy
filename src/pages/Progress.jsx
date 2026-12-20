@@ -33,11 +33,11 @@ export default function Progress() {
             <div className="mt-4 h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chart}>
-                  <CartesianGrid stroke="#1e293b" vertical={false} />
-                  <XAxis dataKey="name" stroke="#94a3b8" />
-                  <YAxis domain={[0, 100]} stroke="#94a3b8" />
-                  <Tooltip contentStyle={{ background: '#0c1730', border: '1px solid #155e75', borderRadius: 12 }} />
-                  <Bar dataKey="score" fill="#22d3ee" radius={[8, 8, 0, 0]} />
+                  <CartesianGrid stroke="var(--border)" vertical={false} />
+                  <XAxis dataKey="name" stroke="var(--text-secondary)" />
+                  <YAxis domain={[0, 100]} stroke="var(--text-secondary)" />
+                  <Tooltip contentStyle={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 12, color: 'var(--text)' }} />
+                  <Bar dataKey="score" fill="var(--accent)" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

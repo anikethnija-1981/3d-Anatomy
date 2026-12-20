@@ -28,6 +28,7 @@ export default function Quiz() {
   const [picked, setPicked] = useState(null)
   const [index, setIndex] = useState(1)
   const [total, setTotal] = useState(0)
+  const [remaining, setRemaining] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [review, setReview] = useState([])
   const queueRef = useRef(new Queue())
@@ -43,6 +44,7 @@ export default function Quiz() {
     historyRef.current = new Stack()
     savedRef.current = false
     setTotal(round.length)
+    setRemaining(Math.max(0, round.length - 1))
     setCorrectCount(0)
     setIndex(1)
     setPicked(null)
@@ -62,6 +64,7 @@ export default function Quiz() {
   function next() {
     const upcoming = queueRef.current.dequeue()
     if (!upcoming) {
+      setRemaining(0)
       const items = historyRef.current.toArray()
       const score = items.filter((item) => item.wasCorrect).length
       setReview(items)
@@ -80,6 +83,7 @@ export default function Quiz() {
       }
       return
     }
+    setRemaining(queueRef.current.size)
     setCurrent(upcoming)
     setPicked(null)
     setIndex((value) => value + 1)
@@ -184,7 +188,7 @@ export default function Quiz() {
             </p>
             <p className="mt-1 text-sm leading-relaxed text-slate-200">{current.explain}</p>
             <button type="button" className="btn-primary mt-4" onClick={next}>
-              {queueRef.current.isEmpty ? 'See result' : 'Next question'}
+              {remaining === 0 ? 'See result' : 'Next question'}
             </button>
           </div>
         )}
