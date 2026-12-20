@@ -1,9 +1,37 @@
 import { useEffect, useState } from 'react'
-import { Download, RefreshCw, WifiOff, X } from 'lucide-react'
+import { CheckCircle2, Download, RefreshCw, WifiOff, X } from 'lucide-react'
 import { registerSW } from 'virtual:pwa-register'
+
+const INSTALLED_KEY = 'biopbl-pwa-installed-v1'
+
+function isStandaloneApp() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true
+  )
+}
+
+function wasInstalled() {
+  try {
+    return window.localStorage.getItem(INSTALLED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+function rememberInstalled() {
+  try {
+    window.localStorage.setItem(INSTALLED_KEY, 'true')
+  } catch {
+    // The installed state may still be detected by display mode when storage is unavailable.
+  }
+}
 
 export default function PwaExperience() {
   const [installPrompt, setInstallPrompt] = useState(null)
+  const [isInstalled, setIsInstalled] = useState(isStandaloneApp() || wasInstalled())
+  const [installAvailable, setInstallAvailable] = useState(false)
   const [online, setOnline] = useState(navigator.onLine)
   const [showOffline, setShowOffline] = useState(!navigator.onLine)
   const [showInstallGuide, setShowInstallGuide] = useState(false)
@@ -24,11 +52,28 @@ export default function PwaExperience() {
 
     function onInstallAvailable(event) {
       event.preventDefault()
+      if (isStandaloneApp() || wasInstalled()) {
+        setIsInstalled(true)
+        setInstallAvailable(false)
+        return
+      }
       setInstallPrompt(event)
+      setInstallAvailable(true)
     }
     function onInstalled() {
+      rememberInstalled()
+      setIsInstalled(true)
       setInstallPrompt(null)
+      setInstallAvailable(false)
       setShowInstallGuide(false)
+    }
+    function onDisplayModeChange() {
+      if (isStandaloneApp()) {
+        rememberInstalled()
+        setIsInstalled(true)
+        setInstallPrompt(null)
+        setInstallAvailable(false)
+      }
     }
     function onOnline() {
       setOnline(true)
@@ -43,11 +88,14 @@ export default function PwaExperience() {
     window.addEventListener('appinstalled', onInstalled)
     window.addEventListener('online', onOnline)
     window.addEventListener('offline', onOffline)
+    const standaloneQuery = window.matchMedia('(display-mode: standalone)')
+    standaloneQuery.addEventListener?.('change', onDisplayModeChange)
     return () => {
       window.removeEventListener('beforeinstallprompt', onInstallAvailable)
       window.removeEventListener('appinstalled', onInstalled)
       window.removeEventListener('online', onOnline)
       window.removeEventListener('offline', onOffline)
+      standaloneQuery.removeEventListener?.('change', onDisplayModeChange)
     }
   }, [])
 
@@ -59,14 +107,22 @@ export default function PwaExperience() {
     installPrompt.prompt()
     await installPrompt.userChoice
     setInstallPrompt(null)
+    setInstallAvailable(false)
   }
 
   return (
     <>
-      <button type="button" className="pwa-install-button" onClick={installApp}>
-        <Download size={16} />
-        <span>{installPrompt ? 'Install app' : 'Install app'}</span>
-      </button>
+      {isInstalled ? (
+        <div className="pwa-install-button pwa-installed-status" role="status" aria-live="polite">
+          <CheckCircle2 size={16} />
+          <span>App installed</span>
+        </div>
+      ) : installAvailable && installPrompt ? (
+        <button type="button" className="pwa-install-button" onClick={installApp}>
+          <Download size={16} />
+          <span>Install app</span>
+        </button>
+      ) : null}
 
       {showOffline && (
         <div className="pwa-status pwa-offline" role="status">

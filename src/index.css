@@ -719,6 +719,19 @@ body {
   filter: brightness(1.05);
 }
 
+.pwa-installed-status {
+  cursor: default;
+  background: color-mix(in srgb, var(--card) 92%, var(--accent));
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: 0 10px 24px var(--shadow);
+}
+
+.pwa-installed-status:hover {
+  transform: none;
+  filter: none;
+}
+
 .pwa-status {
   position: fixed;
   z-index: 46;
